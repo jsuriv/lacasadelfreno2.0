@@ -1,0 +1,26 @@
+Resolving: D1303
+  Found exact: D1303.png
+Result for [D1303] -> [D1303.png]
+
+Resolving: D1303 CR
+  Found exact: D1303 CR.jpg
+Result for [D1303 CR] -> [D1303 CR.jpg]
+
+Resolving: D1303_1
+  Trying clean name: D1303 (stripped _1)
+  Found base: D1303.png
+Result for [D1303_1] -> [D1303.png]
+
+Resolving: D1303 CR_1
+  Trying clean name: D1303 CR (stripped _1)
+  Found base: D1303 CR.jpg
+Result for [D1303 CR_1] -> [D1303 CR.jpg]
+
+Resolving: 04465 02350
+  Found exact: 04465 02350.png
+Result for [04465 02350] -> [04465 02350.png]
+
+Resolving: D1212 CR
+  Found exact: D1212 CR.jpg
+Result for [D1212 CR] -> [D1212 CR.jpg]
+

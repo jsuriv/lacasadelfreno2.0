@@ -1,0 +1,10 @@
+Codigo | Foto | Final Image | Exists?
+-------|------|-------------|--------
+41062596R | 41062596R | 41062596R.png | NO
+D1319 | D1319 | D1319.png | NO
+SM8084 | SM8084 | SM8084.png | NO
+D2033 | D2033 | D2033.png | NO
+D2983 | D2983 | D2983.png | NO
+D932 | D932 | D932.png | NO
+D8472 | D8472 | D8472.png | NO
+LD08 | LD08 | LD08.png | NO

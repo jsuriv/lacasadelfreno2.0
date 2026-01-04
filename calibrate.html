@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calibración de Extracción - PDF Products</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0a0b;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+
+        .controls {
+            background: #121214;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #aaa;
+        }
+
+        input[type="range"] {
+            width: 300px;
+            margin-right: 10px;
+        }
+
+        .value-display {
+            display: inline-block;
+            width: 60px;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        button {
+            background: #ffd700;
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #b8860b;
+        }
+
+        .preview {
+            background: #1a1a1a;
+            padding: 10px;
+            border-radius: 10px;
+            position: relative;
+            border: 2px solid #333;
+        }
+
+        canvas {
+            width: 100%;
+            border: 2px solid #ffd700;
+            border-radius: 5px;
+        }
+
+        .grid-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            pointer-events: none;
+        }
+
+        .code-output {
+            background: #000;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 14px;
+            border: 1px solid #333;
+            color: #4ade80;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎯 Calibración de Extracción de Productos</h1>
+        <div style="margin-bottom: 20px;">
+            <a href="index.html"
+                style="color: #ffd700; text-decoration: none; font-weight: bold; display: flex; align-items: center; gap: 5px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width: 1.2rem; height: 1.2rem;">
+                    <path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+                Volver al Extractor
+            </a>
+        </div>
+
+        <div class="controls">
+            <h3>1. Carga tu PDF</h3>
+            <input type="file" id="pdfFile" accept=".pdf">
+            <button onclick="loadPDF()">Cargar PDF</button>
+
+            <div id="pageControls" style="margin-top: 15px; display: none;">
+                <label style="color: #667eea; font-weight: bold;">
+                    Página: <span id="pageInfo">1 / 1</span>
+                </label>
+                <button onclick="prevPage()">⬅️ Anterior</button>
+                <button onclick="nextPage()">Siguiente ➡️</button>
+                <input type="number" id="pageNumber" min="1" value="1"
+                    style="width: 60px; margin-left: 10px; padding: 5px; color: #000;">
+                <button onclick="goToPage()">Ir a</button>
+            </div>
+
+            <hr style="margin: 20px 0; opacity: 0.2;">
+
+            <h3>2. Gestión de Formatos</h3>
+            <div class="control-group"
+                style="background: #0f1629; padding: 10px; border-radius: 5px; border: 1px solid #2d3748;">
+                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <input type="text" id="formatName" placeholder="Nombre del formato (ej. Catálogo 2024)"
+                        style="flex: 1; padding: 5px;">
+                    <button onclick="saveFormat()" style="background: #48bb78; margin: 0;">Guardar Nuevo</button>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <select id="savedFormats" onchange="loadFormat()" style="flex: 1; padding: 5px;">
+                        <option value="">-- Cargar Formato Guardado --</option>
+                    </select>
+                    <button onclick="deleteFormat()" style="background: #f56565; margin: 0;">Eliminar</button>
+                </div>
+            </div>
+
+            <h3>3. Ajusta los parámetros (mueve los controles hasta que las líneas rojas coincidan con los recuadros)
+            </h3>
+
+            <div class="control-group" style="display: flex; gap: 20px;">
+                <div style="flex: 1;">
+                    <label>Columnas: <span class="value-display" id="valCols">4</span></label>
+                    <input type="range" id="cols" min="1" max="10" step="1" value="4" oninput="updatePreview()"
+                        style="width: 100%;">
+                </div>
+                <div style="flex: 1;">
+                    <label>Filas: <span class="value-display" id="valRows">2</span></label>
+                    <input type="range" id="rows" min="1" max="10" step="1" value="2" oninput="updatePreview()"
+                        style="width: 100%;">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Margen Superior (%): <span class="value-display" id="valTop">13.1</span></label>
+                <input type="range" id="marginTop" min="0" max="30" step="0.1" value="13.1" oninput="updatePreview()">
+            </div>
+
+            <div class="control-group">
+                <label>Margen Inferior (%): <span class="value-display" id="valBottom">7.1</span></label>
+                <input type="range" id="marginBottom" min="0" max="30" step="0.1" value="7.1" oninput="updatePreview()">
+            </div>
+
+            <div class="control-group">
+                <label>Margen Izquierdo (%): <span class="value-display" id="valLeft">3.1</span></label>
+                <input type="range" id="marginLeft" min="0" max="20" step="0.1" value="3.1" oninput="updatePreview()">
+            </div>
+
+            <div class="control-group">
+                <label>Margen Derecho (%): <span class="value-display" id="valRight">2.8</span></label>
+                <input type="range" id="marginRight" min="0" max="20" step="0.1" value="2.8" oninput="updatePreview()">
+            </div>
+
+            <div class="control-group">
+                <label>Espacio Horizontal entre productos (%): <span class="value-display"
+                        id="valGapX">0.9</span></label>
+                <input type="range" id="gapX" min="0" max="10" step="0.05" value="0.9" oninput="updatePreview()">
+            </div>
+
+            <div class="control-group">
+                <label>Espacio Vertical entre productos (%): <span class="value-display" id="valGapY">1.0</span></label>
+                <input type="range" id="gapY" min="0" max="10" step="0.05" value="1.0" oninput="updatePreview()">
+            </div>
+
+            <button onclick="copyCode()">📋 Copiar Código para app.js</button>
+            <button onclick="resetDefaults()">🔄 Restaurar Valores por Defecto</button>
+        </div>
+
+        <div class="preview">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <div class="code-output" id="codeOutput">
+            <strong>Código JavaScript (copiarlo a app.js en la función detectProductGrid):</strong>
+            <pre id="generatedCode"></pre>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // --- GLOBAL VARIABLES ---
+        let pdfDocument = null;
+        let pdfPage = null;
+        let currentPage = 1;
+        let totalPages = 1;
+        const STORAGE_KEY = 'pdf_extractor_formats';
+
+        // --- FORMAT MANAGEMENT ---
+        function getFormats() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            return stored ? JSON.parse(stored) : {};
+        }
+
+        function saveFormats(formats) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(formats));
+            updateFormatSelect();
+        }
+
+        function updateFormatSelect() {
+            const formats = getFormats();
+            const select = document.getElementById('savedFormats');
+            select.innerHTML = '<option value="">-- Cargar Formato Guardado --</option>';
+
+            Object.keys(formats).forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                select.appendChild(option);
+            });
+        }
+
+        function saveFormat() {
+            const name = document.getElementById('formatName').value.trim();
+            if (!name) {
+                alert('Por favor ingresa un nombre para el formato');
+                return;
+            }
+
+            const formats = getFormats();
+            formats[name] = {
+                marginTop: document.getElementById('marginTop').value,
+                marginBottom: document.getElementById('marginBottom').value,
+                marginLeft: document.getElementById('marginLeft').value,
+                marginRight: document.getElementById('marginRight').value,
+                gapX: document.getElementById('gapX').value,
+                gapY: document.getElementById('gapY').value,
+                rows: document.getElementById('rows').value,
+                cols: document.getElementById('cols').value
+            };
+
+            saveFormats(formats);
+            alert(`Formato "${name}" guardado exitosamente`);
+            document.getElementById('formatName').value = '';
+        }
+
+        function loadFormat() {
+            const name = document.getElementById('savedFormats').value;
+            if (!name) return;
+
+            const formats = getFormats();
+            const config = formats[name];
+
+            if (config) {
+                document.getElementById('marginTop').value = config.marginTop;
+                document.getElementById('marginBottom').value = config.marginBottom;
+                document.getElementById('marginLeft').value = config.marginLeft;
+                document.getElementById('marginRight').value = config.marginRight;
+                document.getElementById('gapX').value = config.gapX;
+                document.getElementById('gapY').value = config.gapY;
+
+                // Load rows/cols if present, else default
+                document.getElementById('rows').value = config.rows || 2;
+                document.getElementById('cols').value = config.cols || 4;
+
+                updatePreview();
+            }
+        }
+
+        function deleteFormat() {
+            const name = document.getElementById('savedFormats').value;
+            if (!name) {
+                alert('Selecciona un formato para eliminar');
+                return;
+            }
+
+            if (confirm(`¿Estás seguro de eliminar el formato "${name}"?`)) {
+                const formats = getFormats();
+                delete formats[name];
+                saveFormats(formats);
+                alert('Formato eliminado');
+                resetDefaults();
+            }
+        }
+
+        // --- PDF HANDLING ---
+        async function loadPDF() {
+            const fileInput = document.getElementById('pdfFile');
+            if (!fileInput.files[0]) {
+                alert('Selecciona un PDF primero');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const arrayBuffer = await file.arrayBuffer();
+            pdfDocument = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            totalPages = pdfDocument.numPages;
+
+            document.getElementById('pageControls').style.display = 'block';
+            document.getElementById('pageNumber').max = totalPages;
+
+            // Load 3rd page by default
+            currentPage = totalPages > 2 ? 3 : 1;
+            await loadPage(currentPage);
+        }
+
+        async function loadPage(pageNum) {
+            if (!pdfDocument) return;
+
+            currentPage = pageNum;
+            pdfPage = await pdfDocument.getPage(currentPage);
+
+            document.getElementById('pageInfo').textContent = `${currentPage} / ${totalPages}`;
+            document.getElementById('pageNumber').value = currentPage;
+
+            updatePreview();
+        }
+
+        async function prevPage() {
+            if (currentPage > 1) await loadPage(currentPage - 1);
+        }
+
+        async function nextPage() {
+            if (currentPage < totalPages) await loadPage(currentPage + 1);
+        }
+
+        async function goToPage() {
+            const pageNum = parseInt(document.getElementById('pageNumber').value);
+            if (pageNum >= 1 && pageNum <= totalPages) await loadPage(pageNum);
+        }
+
+        // --- PREVIEW & CALIBRATION ---
+        let renderTask = null;
+
+        function updatePreview() {
+            if (!pdfPage) return;
+
+            // Update displays
+            document.getElementById('valTop').textContent = document.getElementById('marginTop').value;
+            document.getElementById('valBottom').textContent = document.getElementById('marginBottom').value;
+            document.getElementById('valLeft').textContent = document.getElementById('marginLeft').value;
+            document.getElementById('valRight').textContent = document.getElementById('marginRight').value;
+            document.getElementById('valGapX').textContent = document.getElementById('gapX').value;
+            document.getElementById('valGapY').textContent = document.getElementById('gapY').value;
+            document.getElementById('valRows').textContent = document.getElementById('rows').value;
+            document.getElementById('valCols').textContent = document.getElementById('cols').value;
+
+            const canvas = document.getElementById('canvas');
+            const viewport = pdfPage.getViewport({ scale: 1.2 }); // Reduced scale
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+            const context = canvas.getContext('2d');
+
+            // Cancel previous render if it exists
+            if (renderTask) {
+                renderTask.cancel();
+            }
+
+            renderTask = pdfPage.render({
+                canvasContext: context,
+                viewport: viewport
+            });
+
+            renderTask.promise.then(() => {
+                renderTask = null;
+                drawGrid(canvas, context);
+                generateCode();
+            }).catch(error => {
+                // Ignore cancelled errors
+                if (error.name !== 'RenderingCancelledException') {
+                    console.error('Render error:', error);
+                }
+            });
+        }
+
+        function drawGrid(canvas, context) {
+            const width = canvas.width;
+            const height = canvas.height;
+
+            const marginTop = height * (parseFloat(document.getElementById('marginTop').value) / 100);
+            const marginBottom = height * (parseFloat(document.getElementById('marginBottom').value) / 100);
+            const marginLeft = width * (parseFloat(document.getElementById('marginLeft').value) / 100);
+            const marginRight = width * (parseFloat(document.getElementById('marginRight').value) / 100);
+
+            const gapXPercent = parseFloat(document.getElementById('gapX').value) / 100;
+            const gapYPercent = parseFloat(document.getElementById('gapY').value) / 100;
+
+            const usableWidth = width - marginLeft - marginRight;
+            const usableHeight = height - marginTop - marginBottom;
+
+            // Dynamic Rows/Cols
+            const cols = parseInt(document.getElementById('cols').value);
+            const rows = parseInt(document.getElementById('rows').value);
+
+            const gapX = usableWidth * gapXPercent;
+            const gapY = usableHeight * gapYPercent;
+
+            const cellWidth = (usableWidth - (gapX * (cols - 1))) / cols;
+            const cellHeight = (usableHeight - (gapY * (rows - 1))) / rows;
+
+            context.strokeStyle = 'rgba(255, 0, 0, 0.8)';
+            context.lineWidth = 2;
+
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    const x = marginLeft + (col * (cellWidth + gapX));
+                    const y = marginTop + (row * (cellHeight + gapY));
+                    context.strokeRect(x, y, cellWidth, cellHeight);
+                }
+            }
+        }
+
+        function generateCode() {
+            const code = `const rows = ${document.getElementById('rows').value};
+const cols = ${document.getElementById('cols').value};
+const marginTop = pageHeight * ${(parseFloat(document.getElementById('marginTop').value) / 100).toFixed(4)};
+const marginBottom = pageHeight * ${(parseFloat(document.getElementById('marginBottom').value) / 100).toFixed(4)};
+const marginLeft = pageWidth * ${(parseFloat(document.getElementById('marginLeft').value) / 100).toFixed(4)};
+const marginRight = pageWidth * ${(parseFloat(document.getElementById('marginRight').value) / 100).toFixed(4)};
+const gapX = usableWidth * ${(parseFloat(document.getElementById('gapX').value) / 100).toFixed(4)};
+const gapY = usableHeight * ${(parseFloat(document.getElementById('gapY').value) / 100).toFixed(4)};`;
+
+            document.getElementById('generatedCode').textContent = code;
+        }
+
+        function copyCode() {
+            const code = document.getElementById('generatedCode').textContent;
+            navigator.clipboard.writeText(code);
+            alert('✅ Código copiado al portapapeles!');
+        }
+
+        function resetDefaults() {
+            document.getElementById('rows').value = 2;
+            document.getElementById('cols').value = 4;
+            document.getElementById('marginTop').value = 13.1;
+            document.getElementById('marginBottom').value = 7.1;
+            document.getElementById('marginLeft').value = 3.1;
+            document.getElementById('marginRight').value = 2.8;
+            document.getElementById('gapX').value = 0.9;
+            document.getElementById('gapY').value = 1.0;
+            updatePreview();
+        }
+
+        // Initialize select on load
+        updateFormatSelect();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,44 @@
+:root {
+    /* User Specific Palette */
+    /* Dark Teal: #296573 */
+    /* Medium Teal: #5da6a6 */
+    /* Cream/Beige: #f2f0d8 */
+    /* Deep Red: #d93250 */
+    /* Bright Red: #f24949 */
+
+    --primary-color: #296573;
+    /* Dark Teal - Main branding & Text */
+    --primary-light: #5da6a6;
+    /* Medium Teal - Secondary backgrounds/Accents */
+    --primary-dark: #1a4550;
+    /* Darker Teal - For purely high contrast text if needed */
+
+    --accent-color: #d93250;
+    /* Deep Red - Primary Actions */
+    --accent-bright: #f24949;
+    /* Bright Red - Hovers/Warnings */
+
+    --bg-main: #f2f0d8;
+    /* Cream - Main Background */
+    --bg-surface: #ffffff;
+    /* White - Cards/Forms for contrast against cream */
+
+    /* Gradients */
+    --main-gradient: linear-gradient(135deg, #296573 0%, #1a4550 100%);
+    --accent-gradient: linear-gradient(135deg, #d93250 0%, #f24949 100%);
+
+    /* Typography */
+    --font-family-accessible: 'Inter', 'Roboto', sans-serif;
+    --font-weight-bold: 700;
+    /* Requested: ALL BOLD */
+
+    /* Text Colors */
+    --text-main: #296573;
+    /* Dark Teal for text */
+    --text-light: #ffffff;
+    /* White text on dark buttons */
+
+    /* Borders */
+    --border-strong: 3px solid #296573;
+    --shadow-soft: 0 4px 12px rgba(41, 101, 115, 0.2);
+}

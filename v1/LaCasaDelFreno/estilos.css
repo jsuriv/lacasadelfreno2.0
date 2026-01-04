@@ -1,0 +1,273 @@
+@import '../../css/theme.css';
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-weight: 700 !important;
+    /* Requested: ALL TEXT BOLD */
+}
+
+body {
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-family: var(--font-family-accessible);
+    padding: 15px;
+    font-size: 20px;
+    line-height: 1.6;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: var(--bg-surface);
+    border-radius: 12px;
+    border: var(--border-strong);
+    box-shadow: var(--shadow-soft);
+}
+
+.titulo-principal {
+    font-size: 32px;
+    color: var(--primary-color);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.logo-header {
+    text-align: right;
+    background: transparent;
+    padding: 0;
+    border: none;
+}
+
+.logo {
+    max-width: 300px;
+    height: auto;
+}
+
+.tagline {
+    color: var(--primary-dark);
+    font-size: 14px;
+    font-style: italic;
+}
+
+/* Main Layout */
+.formulario-control {
+    width: 100%;
+    margin: auto;
+    background: transparent;
+    padding: 0;
+}
+
+.contenido-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 25px;
+}
+
+/* Forms & Inputs */
+.seccion-busqueda,
+.form-crud {
+    margin-bottom: 25px;
+    background: var(--bg-surface);
+    padding: 25px;
+    border-radius: 12px;
+    border: var(--border-strong);
+    box-shadow: var(--shadow-soft);
+}
+
+.input-busqueda,
+.input-gris {
+    width: 100%;
+    padding: 16px;
+    background: #ffffff;
+    border: 3px solid var(--primary-color);
+    color: var(--text-main);
+    font-size: 20px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.label-amarillo {
+    display: block;
+    color: var(--primary-color);
+    font-size: 22px;
+    margin-bottom: 8px;
+    text-shadow: none;
+}
+
+/* Buttons */
+.btn-buscar,
+.btn-accion,
+.btn-seleccionar,
+.btn-modal-volver,
+.btn-modal-editar {
+    padding: 16px 24px;
+    background: white;
+    border: 3px solid var(--primary-color);
+    color: var(--primary-color);
+    cursor: pointer;
+    font-size: 18px;
+    border-radius: 8px;
+    transition: all 0.3s;
+    text-transform: uppercase;
+}
+
+.btn-buscar:hover,
+.btn-accion:hover,
+.btn-seleccionar:hover {
+    background: var(--primary-color);
+    color: white;
+}
+
+/* Panel Derecho */
+.panel-derecho-seleccionar {
+    background: var(--bg-surface);
+    padding: 25px;
+    border: var(--border-strong);
+    border-radius: 12px;
+    box-shadow: var(--shadow-soft);
+}
+
+.panel-derecho-seleccionar h3 {
+    color: var(--primary-color);
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+.select-producto-grande {
+    width: 100%;
+    padding: 12px;
+    background: #ffffff;
+    border: 3px solid var(--primary-color);
+    color: var(--text-main);
+    font-size: 18px;
+    min-height: 450px;
+    border-radius: 8px;
+}
+
+.select-producto-grande option {
+    padding: 10px;
+    background: white;
+    color: var(--text-main);
+    font-weight: bold;
+}
+
+.select-producto-grande option:hover,
+.select-producto-grande option:checked {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+/* Botones Grandes (Vender / Actualizar) */
+.botones-secundarios {
+    margin-top: 25px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+/* Sobrescribir estilos en línea para botones específicos */
+a[href="actualizar_precios.php"].btn-accion {
+    background: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-dark) !important;
+}
+
+a[href="vender.php"].btn-accion {
+    background: var(--accent-color) !important;
+    color: white !important;
+    border-color: #b71c1c !important;
+}
+
+/* Modales */
+.modal-producto {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 121, 107, 0.8);
+    /* Teal overlay */
+}
+
+.modal-contenido-producto {
+    background-color: white;
+    margin: 5% auto;
+    border: 5px solid var(--primary-color);
+    width: 90%;
+    max-width: 900px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header-producto {
+    background: var(--primary-color);
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.titulo-modal {
+    margin: 0;
+    font-size: 32px;
+}
+
+.modal-body-producto {
+    padding: 30px;
+    background: white;
+}
+
+.producto-info-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 30px;
+}
+
+.producto-dato {
+    background: var(--bg-surface);
+    padding: 20px;
+    border: 2px solid var(--primary-color);
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.producto-label {
+    color: var(--primary-color);
+    font-size: 20px;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.producto-valor {
+    color: var(--primary-dark);
+    font-size: 26px;
+}
+
+.modal-footer-producto {
+    background: var(--bg-surface);
+    padding: 20px;
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    border-top: 3px solid var(--primary-color);
+}
+
+.btn-modal-venta {
+    background: var(--accent-color);
+    color: white;
+    border-color: #b71c1c;
+}
+
+/* Responsive */
+@media (max-width: 968px) {
+    .contenido-grid {
+        grid-template-columns: 1fr;
+    }
+}
