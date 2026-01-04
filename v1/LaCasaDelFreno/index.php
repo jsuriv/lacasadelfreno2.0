@@ -215,7 +215,7 @@ if(isset($_GET['buscar']) && !empty($_GET['buscar']) && isset($_GET['buscar_por'
                         </div>
                         <?php if(!empty($buscar) && strlen($buscar) < 3): ?>
                             <p style="color: #ff6b6b; margin-top: 15px; font-size: 20px; font-weight: bold;">
-                                ⚠️ Debe ingresar al menos 3 caracteres para buscar.
+                                ATENCION: Debe ingresar al menos 3 caracteres para buscar.
                             </p>
                         <?php elseif(!empty($productos_encontrados) && count($productos_encontrados) > 1): ?>
                             <p style="color: yellow; margin-top: 15px; font-size: 20px; font-weight: bold;">
@@ -269,9 +269,9 @@ if(isset($_GET['buscar']) && !empty($_GET['buscar']) && isset($_GET['buscar_por'
                     <button type="submit" name="guardar" class="btn-accion">Añadir</button>
                 </div>
                 
-                <div class="botones-secundarios">
-                    <a href="actualizar_precios.php" class="btn-accion">💰 ACTUALIZAR PRECIOS</a>
-                    <a href="vender.php" class="btn-accion">🛒 VENDER PRODUCTO</a>
+                <div class="botones-secundarios" style="margin-top: 20px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <a href="actualizar_precios.php" class="btn-accion btn-actualizar-precios">ACTUALIZAR PRECIOS</a>
+                    <a href="vender.php" class="btn-accion btn-vender-producto">VENDER PRODUCTO</a>
                 </div>
             </form>
             </div>
@@ -281,12 +281,12 @@ if(isset($_GET['buscar']) && !empty($_GET['buscar']) && isset($_GET['buscar_por'
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                     <h3 class="label-amarillo" style="margin: 0; font-size: 20px;">SELECCIONAR PRODUCTO</h3>
                     <?php if(!empty($_SESSION['productos_acumulados_index'])): ?>
-                        <a href="?limpiar_historial=1" class="btn-buscar" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: inline-block;">🗑️ Limpiar</a>
+                        <a href="?limpiar_historial=1" class="btn-buscar" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: inline-block;">LIMPIAR</a>
                     <?php endif; ?>
                 </div>
                 <?php if(!empty($_SESSION['productos_acumulados_index'])): ?>
                     <p style="color: #4CAF50; margin-bottom: 10px; font-size: 14px;">
-                        📋 Productos acumulados: <?= count($_SESSION['productos_acumulados_index']) ?>
+                        Productos acumulados: <?= count($_SESSION['productos_acumulados_index']) ?>
                     </p>
                 <?php endif; ?>
                 <form method="GET" class="form-seleccionar">

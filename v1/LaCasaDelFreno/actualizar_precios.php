@@ -7,13 +7,23 @@ $tipo_mensaje = '';
 $preview_data = [];
 
 // Procesar vista previa
-if(isset($_POST['preview'])) {
-    $porcentaje = floatval($_POST['porcentaje']);
-    $operacion = $_POST['operacion']; // 'aumentar' o 'disminuir'
+// Procesar vista previa (desde POST o Sesión existente)
+if(isset($_POST['preview']) || (isset($_SESSION['precio_preview']) && !isset($_POST['cancelar']) && !isset($_POST['confirmar']))) {
+    
+    // Determinar origen de datos
+    if(isset($_POST['preview'])) {
+        $porcentaje = floatval($_POST['porcentaje']);
+        $operacion = $_POST['operacion'];
+    } else {
+        $porcentaje = $_SESSION['precio_preview']['porcentaje'];
+        $operacion = $_SESSION['precio_preview']['operacion'];
+    }
     
     if($porcentaje < 0 || $porcentaje > 100) {
         $mensaje = 'El porcentaje debe estar entre 0 y 100';
         $tipo_mensaje = 'error';
+        // Si hay error, limpiar sesión para volver al form
+        unset($_SESSION['precio_preview']);
     } else {
         $sql = $conexion->query("SELECT id, codigo, descripcion, precio FROM productos ORDER BY descripcion LIMIT 50");
         while($row = $sql->fetch_assoc()) {
@@ -32,7 +42,7 @@ if(isset($_POST['preview'])) {
             ];
         }
         
-        // Guardar en sesión para confirmar
+        // Guardar/Actualizar sesión
         $_SESSION['precio_preview'] = [
             'porcentaje' => $porcentaje,
             'operacion' => $operacion
@@ -54,11 +64,11 @@ if(isset($_POST['confirmar'])) {
         
         if($stmt->execute()) {
             $affected = $stmt->affected_rows;
-            $mensaje = "✅ Precios actualizados exitosamente. Se modificaron $affected productos.";
+            $mensaje = "PRECIOS ACTUALIZADOS EXITOSAMENTE. Se modificaron $affected productos.";
             $tipo_mensaje = 'success';
             unset($_SESSION['precio_preview']);
         } else {
-            $mensaje = "❌ Error al actualizar precios: " . $conexion->error;
+            $mensaje = "ERROR AL ACTUALIZAR PRECIOS: " . $conexion->error;
             $tipo_mensaje = 'error';
         }
         $stmt->close();
@@ -87,12 +97,12 @@ if(isset($_POST['cancelar'])) {
         }
         
         .form-precios {
-            background: var(--bg-surface);
+            background: rgba(18, 20, 24, 0.95); /* Pleasant dark background */
             padding: 40px;
-            border-radius: 12px;
-            border: var(--border-strong);
+            border-radius: 15px;
+            border: 3px solid #ffcc00;
             margin-bottom: 30px;
-            box-shadow: var(--shadow-soft);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
         }
         
         .slider-container {
@@ -100,30 +110,32 @@ if(isset($_POST['cancelar'])) {
         }
         
         .slider-label {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--primary-color);
+            font-size: 32px;
+            font-weight: 800;
+            color: #ffcc00;
             margin-bottom: 15px;
             display: block;
+            text-transform: uppercase;
         }
         
         .porcentaje-display {
-            font-size: 72px;
-            font-weight: 700;
-            color: var(--primary-dark);
+            font-size: 80px;
+            font-weight: 800;
+            color: #ffffff;
             text-align: center;
-            padding: 20px;
-            background: #ffffff;
-            border: var(--border-strong);
-            border-radius: 15px;
+            padding: 30px;
+            background: linear-gradient(135deg, #1e2329 0%, #121418 100%);
+            border: 4px solid #ffcc00;
+            border-radius: 20px;
             margin: 20px 0;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
         }
         
         .slider-input {
             width: 100%;
             height: 20px;
             -webkit-appearance: none;
-            background: linear-gradient(to right, var(--primary-light) 0%, var(--primary-color) 100%);
+            background: linear-gradient(to right, #333 0%, #ffd700 100%);
             border-radius: 10px;
             cursor: pointer;
         }
@@ -132,11 +144,10 @@ if(isset($_POST['cancelar'])) {
             -webkit-appearance: none;
             width: 40px;
             height: 40px;
-            background: var(--primary-color);
-            border: 4px solid white;
+            background: #ffd700;
             border-radius: 50%;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
         }
         
         .operacion-container {
@@ -149,37 +160,42 @@ if(isset($_POST['cancelar'])) {
         .operacion-btn {
             padding: 25px 50px;
             font-size: 24px;
-            font-weight: 700;
-            border: 3px solid var(--primary-color);
+            font-weight: bold;
+            border: 3px solid #ffd700;
             border-radius: 10px;
             cursor: pointer;
             transition: all 0.3s;
-            background: white;
-            color: var(--primary-color);
+            background: #1a1a1a;
+            color: #ffd700;
         }
         
         .operacion-btn:hover {
             transform: scale(1.05);
-            background: var(--primary-light);
         }
         
         .operacion-btn.selected {
-            background: var(--primary-color);
+            background: #ffd700;
+            color: #000;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+        }
+        
+        .operacion-btn.aumentar.selected {
+            background: #27ae60;
+            border-color: #27ae60;
             color: white;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
         }
         
         .operacion-btn.disminuir.selected {
-            background: var(--accent-color);
-            border-color: #b71c1c;
+            background: #e74c3c;
+            border-color: #e74c3c;
             color: white;
         }
         
         .btn-accion-grande {
             padding: 20px 40px;
             font-size: 24px;
-            font-weight: 700;
-            border: 3px solid var(--primary-color);
+            font-weight: bold;
+            border: 3px solid #ffd700;
             border-radius: 10px;
             cursor: pointer;
             transition: all 0.3s;
@@ -187,99 +203,102 @@ if(isset($_POST['cancelar'])) {
         }
         
         .btn-preview {
-            background: var(--primary-color);
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
             color: white;
-            border-color: var(--primary-dark);
+            border-color: #3498db;
         }
         
         .btn-confirmar {
-            background: #2e7d32;
+            background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%);
             color: white;
-            border-color: #1b5e20;
+            border-color: #27ae60;
         }
         
         .btn-cancelar {
-            background: var(--accent-color);
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
             color: white;
-            border-color: #b71c1c;
+            border-color: #e74c3c;
         }
         
         .btn-volver {
-            background: white;
-            color: var(--primary-color);
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            color: #ffd700;
         }
         
         .btn-accion-grande:hover {
             transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
         }
         
         .tabla-preview {
             width: 100%;
             border-collapse: collapse;
             margin-top: 20px;
-            font-size: 18px;
+            font-size: 20px;
+            font-weight: 700;
         }
         
         .tabla-preview th {
-            background: var(--primary-color);
-            color: white;
-            padding: 15px;
+            background: #ffcc00;
+            color: #121418;
+            padding: 18px;
             text-align: left;
-            font-size: 20px;
+            font-size: 22px;
+            font-weight: 900;
+            text-transform: uppercase;
         }
         
         .tabla-preview td {
             padding: 12px 15px;
-            border-bottom: 1px solid var(--primary-light);
-            color: var(--text-main);
+            border-bottom: 1px solid #333;
+            color: #fff;
         }
         
         .tabla-preview tr:nth-child(even) {
-            background: var(--bg-surface);
+            background: rgba(255, 215, 0, 0.05);
         }
         
         .tabla-preview tr:hover {
-            background: var(--primary-light);
+            background: rgba(255, 215, 0, 0.1);
         }
         
         .precio-nuevo {
-            font-weight: 700;
+            font-weight: bold;
             font-size: 20px;
         }
         
         .precio-aumenta {
-            color: #2e7d32;
+            color: #27ae60;
         }
         
         .precio-disminuye {
-            color: var(--accent-color);
+            color: #e74c3c;
         }
         
         .mensaje {
             padding: 20px;
             border-radius: 10px;
             font-size: 22px;
-            font-weight: 700;
+            font-weight: bold;
             text-align: center;
             margin-bottom: 20px;
         }
         
         .mensaje.success {
-            background: #e8f5e9;
-            border: 2px solid #2e7d32;
-            color: #2e7d32;
+            background: rgba(39, 174, 96, 0.2);
+            border: 2px solid #27ae60;
+            color: #27ae60;
         }
         
         .mensaje.error {
-            background: #ffebee;
-            border: 2px solid #d32f2f;
-            color: #d32f2f;
+            background: rgba(231, 76, 60, 0.2);
+            border: 2px solid #e74c3c;
+            color: #e74c3c;
         }
         
         .advertencia {
-            background: #fff8e1;
-            border: 3px solid #ffb300;
+            background: rgba(241, 196, 15, 0.2);
+            border: 3px solid #f1c40f;
             padding: 20px;
             border-radius: 10px;
             margin: 20px 0;
@@ -287,9 +306,9 @@ if(isset($_POST['cancelar'])) {
         }
         
         .advertencia-texto {
-            color: #f57f17;
+            color: #f1c40f;
             font-size: 24px;
-            font-weight: 700;
+            font-weight: bold;
         }
         
         .input-porcentaje {
@@ -297,9 +316,9 @@ if(isset($_POST['cancelar'])) {
             padding: 15px;
             font-size: 28px;
             text-align: center;
-            background: white;
-            border: 3px solid var(--primary-color);
-            color: var(--primary-dark);
+            background: #1a1a1a;
+            border: 3px solid #ffd700;
+            color: #fff;
             border-radius: 10px;
             margin-left: 20px;
         }
@@ -347,20 +366,20 @@ if(isset($_POST['cancelar'])) {
                 <div class="operacion-container">
                     <label class="operacion-btn aumentar" id="btnAumentar">
                         <input type="radio" name="operacion" value="aumentar" style="display: none;" checked>
-                        📈 AUMENTAR
+                        AUMENTAR
                     </label>
                     <label class="operacion-btn disminuir" id="btnDisminuir">
                         <input type="radio" name="operacion" value="disminuir" style="display: none;">
-                        📉 DISMINUIR
+                        DISMINUIR
                     </label>
                 </div>
                 
                 <div class="botones-accion-container">
                     <button type="submit" name="preview" class="btn-accion-grande btn-preview">
-                        👁️ VER VISTA PREVIA
+                        VER VISTA PREVIA
                     </button>
                     <a href="index.php" class="btn-accion-grande btn-volver" style="text-decoration: none;">
-                        ← VOLVER
+                        VOLVER
                     </a>
                 </div>
             </form>
@@ -375,12 +394,12 @@ if(isset($_POST['cancelar'])) {
                     <?php 
                     $op = $_SESSION['precio_preview']['operacion'];
                     $pct = $_SESSION['precio_preview']['porcentaje'];
-                    echo ($op == 'aumentar' ? '📈 Aumentando' : '📉 Disminuyendo') . " precios en <strong style='color: #ffd700;'>$pct%</strong>";
+                    echo ($op == 'aumentar' ? 'AUMENTANDO' : 'DISMINUYENDO') . " PRECIOS EN <strong style='color: #ffd700;'>$pct%</strong>";
                     ?>
                 </p>
                 
                 <div class="advertencia">
-                    <p class="advertencia-texto">⚠️ ATENCIÓN: Esta acción modificará TODOS los precios de los productos</p>
+                    <p class="advertencia-texto">ATENCION: Esta accion modificara TODOS los precios de los productos</p>
                 </div>
                 
                 <div style="max-height: 400px; overflow-y: auto; border: 2px solid #ffd700; border-radius: 10px;">
@@ -418,10 +437,10 @@ if(isset($_POST['cancelar'])) {
                 <form method="POST" class="botones-accion-container">
                     <button type="submit" name="confirmar" class="btn-accion-grande btn-confirmar"
                             onclick="return confirm('¿Está SEGURO de aplicar estos cambios? Esta acción NO se puede deshacer.');">
-                        ✅ CONFIRMAR CAMBIOS
+                        CONFIRMAR CAMBIOS
                     </button>
                     <button type="submit" name="cancelar" class="btn-accion-grande btn-cancelar">
-                        ❌ CANCELAR
+                        CANCELAR
                     </button>
                 </form>
             </div>

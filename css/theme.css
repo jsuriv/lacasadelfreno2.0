@@ -1,44 +1,43 @@
 :root {
-    /* User Specific Palette */
-    /* Dark Teal: #296573 */
-    /* Medium Teal: #5da6a6 */
-    /* Cream/Beige: #f2f0d8 */
-    /* Deep Red: #d93250 */
-    /* Bright Red: #f24949 */
+    /* Pleasant Dark Theme & High Contrast */
+    /* Backgrounds - Softer than pure black */
+    --midnight-black: #121418;
+    /* Deep dark blue-grey */
+    --midnight-surface: #1e2329;
+    /* Lighter surface */
+    --midnight-card: #252a33;
+    /* Card background */
 
-    --primary-color: #296573;
-    /* Dark Teal - Main branding & Text */
-    --primary-light: #5da6a6;
-    /* Medium Teal - Secondary backgrounds/Accents */
-    --primary-dark: #1a4550;
-    /* Darker Teal - For purely high contrast text if needed */
+    /* Accents - Warm & Visible */
+    --primary-gold: #ffcc00;
+    /* Warmer gold, high visibility */
+    --primary-gold-rgb: 255, 204, 0;
+    --dark-gold: #e6b800;
 
-    --accent-color: #d93250;
-    /* Deep Red - Primary Actions */
-    --accent-bright: #f24949;
-    /* Bright Red - Hovers/Warnings */
+    /* Text - Maximum Legibility */
+    --text-main: #ffffff;
+    --text-muted: #e6e6e6;
+    /* Very light grey for secondary text */
 
-    --bg-main: #f2f0d8;
-    /* Cream - Main Background */
-    --bg-surface: #ffffff;
-    /* White - Cards/Forms for contrast against cream */
+    /* UI Elements */
+    --border-glow: rgba(255, 204, 0, 0.4);
+    --shadow-gold: 0 4px 20px rgba(0, 0, 0, 0.4);
 
-    /* Gradients */
-    --main-gradient: linear-gradient(135deg, #296573 0%, #1a4550 100%);
-    --accent-gradient: linear-gradient(135deg, #d93250 0%, #f24949 100%);
+    /* Gradients - Smooth & Pleasant */
+    --gold-gradient: linear-gradient(135deg, #ffcc00 0%, #ffdb4d 100%);
+    --dark-gradient: linear-gradient(180deg, #1e2329 0%, #121418 100%);
 
-    /* Typography */
-    --font-family-accessible: 'Inter', 'Roboto', sans-serif;
+    /* Accessibility - Bold & Clear */
+    --font-family-accessible: 'Inter', 'Roboto', 'Segoe UI', Arial, sans-serif;
+    --font-size-base: 22px;
+    /* Increased base size */
+    --font-size-lg: 26px;
+    --font-size-xl: 34px;
+    --font-size-xxl: 44px;
     --font-weight-bold: 700;
-    /* Requested: ALL BOLD */
-
-    /* Text Colors */
-    --text-main: #296573;
-    /* Dark Teal for text */
-    --text-light: #ffffff;
-    /* White text on dark buttons */
-
-    /* Borders */
-    --border-strong: 3px solid #296573;
-    --shadow-soft: 0 4px 12px rgba(41, 101, 115, 0.2);
+    /* Force bold everywhere */
+    --line-height-accessible: 1.6;
+    --letter-spacing-accessible: 0.05em;
+    /* Increased spacing */
+    --border-width-accessible: 3px;
 }
